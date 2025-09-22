@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jovan Oliveira | Robotics & AI Portfolio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #0a0a0a; color: #f0f0f0; text-align: center; }
+    h1, h2, h3 { font-family: 'Orbitron', sans-serif; letter-spacing: -1px; }
+    .neon { color: #0ff; text-shadow: 0 0 4px #0ff, 0 0 10px #0ff; }
+    section { padding: 8rem 2rem; max-width: 1200px; margin: 0 auto; }
+    .card { background-color: #111; border: 1px solid #0ff; border-radius: 1rem; padding: 2rem; transition: transform 0.3s, box-shadow 0.3s; cursor: pointer; }
+    .card:hover { transform: scale(1.05); box-shadow: 0 0 40px #0ff; }
+    canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+
+    .modal { position: fixed; inset: 0; background-color: rgba(10,10,10,0.7); display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 50; backdrop-filter: blur(10px); }
+    .modal.active { opacity: 1; pointer-events: auto; }
+    .modal-content { background-color: rgba(17,17,17,0.8); padding: 2rem; border-radius: 1rem; max-width: 1000px; width: 95%; max-height: 90vh; overflow-y: auto; position: relative; border: 1px solid rgba(0,255,255,0.3); box-shadow: 0 0 30px rgba(0,255,255,0.2); }
+    .close-btn { position: absolute; top: 1rem; right: 1rem; cursor: pointer; color: #0ff; font-size: 2rem; }
+
+    .swiper { width: 100%; height: 65vh; }
+    .swiper-slide img, .swiper-slide video { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 0.75rem; border: 1px solid rgba(0,255,255,0.3); background: #000; box-shadow: 0 0 20px rgba(0,255,255,0.4); }
+    .swiper-button-next, .swiper-button-prev { color: #0ff; }
+    .swiper-pagination-bullet { background: #0ff; }
+
+    #top-menu a:hover {
+    text-shadow: 0 0 10px #0ff, 0 0 20px #0ff, 0 0 30px #0ff;
+    }
+
+    #menu-btn span {
+    transform-origin: center;
+    }
+
+    #hamburger-menu {
+    transition: opacity 0.3s, transform 0.3s;
+    transform: scale(0.8);
+    opacity: 0;
+    }
+
+    #hamburger-menu.show {
+    opacity: 1;
+    scale: 1;
+    pointer-events: auto;
+    }
+
+    /* Sliding underline effect for all links except inside #contact */
+    a:not(#contact a) {
+    position: relative;
+    display: inline-block;
+    color: inherit;
+    text-decoration: none;
+    overflow: hidden;
+    }
+
+    a:not(#contact a)::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2px;
+    width: 100%;
+    background: #0ff;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    }
+
+    a:not(#contact a):hover::after {
+    transform: translateX(0);
+    }
+
+    /* Floating animation for skill icons */
+    @keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+    100% { transform: translateY(0px); }
+    }
+
+    .skills-icon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: transform 0.3s;
+    animation: float 3s ease-in-out infinite;
+    }
+
+    .skills-icon:hover {
+    transform: scale(1.1);
+    animation-duration: 1.5s; /* faster float on hover */
+    }
+
+
+  </style>
+</head>
+<body class="scroll-smooth">
+
+<canvas id="bg"></canvas>
+
+<!-- Hamburger Menu -->
+<div class="fixed top-6 right-10 z-50">
+  <!-- Hamburger button -->
+  <button id="menu-btn" class="flex flex-col justify-between w-24 h-14 p-4 focus:outline-none">
+  <span class="block h-1 w-full bg-cyan-400 rounded transition-all origin-center"></span>
+  <span class="block h-1 w-full bg-cyan-400 rounded transition-all origin-center"></span>
+  <span class="block h-1 w-full bg-cyan-400 rounded transition-all origin-center"></span>
+  </button>
+
+
+</div>
+
+<!-- Full-screen blur overlay -->
+<div id="menu-overlay" class="fixed inset-0 bg-black/20 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-300 z-30"></div>
+
+<!-- Top-Right Transparent Vertical Menu -->
+<div id="hamburger-menu" class="fixed top-20 right-10 z-40 flex flex-col items-start gap-8 opacity-0 scale-90 pointer-events-none transition-all duration-300" style="font-family: 'Orbitron', sans-serif;">
+  <a href="#about" class="text-3xl neon hover:text-[#0ff] transition">About</a>
+  <a href="#experience" class="text-3xl neon hover:text-[#0ff] transition">Experience</a>
+  <a href="#projects" class="text-3xl neon hover:text-[#0ff] transition">Projects</a>
+  <a href="#skills" class="text-3xl neon hover:text-[#0ff] transition">Skills</a>
+  <a href="#contact" class="text-3xl neon hover:text-[#0ff] transition">Contact</a>
+</div>
+
+
+<!-- Hero -->
+<section class="h-screen flex flex-col justify-center items-center">
+  <h1 class="text-7xl md:text-8xl neon mb-6">JOVAN OLIVEIRA</h1>
+  <h2 class="text-3xl md:text-4xl text-cyan-400 mb-8">Mechatronics & Robotics Engineer</h2>
+  <p class="max-w-2xl text-lg md:text-xl text-gray-300">Developing intelligent robots and autonomous systems with computer vision and AI.</p>
+</section>
+
+<!-- About -->
+<section id="about">
+  <h2 class="text-6xl md:text-7xl neon mb-10">About Me</h2>
+  <p class="max-w-3xl mx-auto text-lg md:text-xl text-gray-300 leading-relaxed">I am a Mechatronics & Robotics Master’s student specializing in robotics, computer vision, and AI. Experienced in ROS, deep learning, and real-time control systems. Passionate about creating autonomous systems that blend intelligence and adaptability.</p>
+</section>
+
+<!-- Experience -->
+<section id="experience">
+  <h2 class="text-6xl md:text-7xl neon mb-12">Experience</h2>
+  <div class="flex flex-col gap-8 items-center">
+    <div class="card max-w-3xl" data-media="images/flow_chart_4.png,images/internship.png" data-tech="Python, ROS, YOLOv8, MoveIt, GitLab, OpenCV">
+      <h3 class="text-2xl neon mb-4">Porsche Engineering Internship</h3>
+      <p class="text-gray-300 text-lg">Developed automated ECU exchange system using a UR5e Cobot with ROS & YOLOv8 segmentation. Integrated path planning, computer vision, and CI/CD pipelines</p>
+    </div>
+    <div class="card max-w-3xl">
+      <h3 class="text-2xl neon mb-4">MRF Ltd. Apprenticeship</h3>
+      <p class="text-gray-300 text-lg">Commissioned tire building machines, designed CAD layouts, assembled systems, and ensured safety compliance</p>
+    </div>
+  </div>
+</section>
+
+<!-- Projects -->
+<section id="projects" class="px-4 md:px-8 lg:px-16">
+  <h2 class="text-6xl md:text-7xl neon mb-12 text-center">Projects</h2>
+  
+  <!-- Grid Wrapper -->
+  <div class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-8 justify-center">
+    
+    <!-- Card 1 -->
+    <div class="card w-full max-w-md flex flex-col justify-between" 
+         data-title="Autonomous Robocar" 
+         data-description="Lane detection, traffic recognition with ROS2 & YOLOv8." 
+         data-media="images/sibros3.jpg,images/sibros.jpeg,images/sibros2.jpeg" 
+         data-tech="Python, C++, ROS2, YOLO, OpenCV, OTA">
+      <h3 class="text-2xl neon mb-4">Autonomous Robocar</h3>
+      <p class="text-gray-300">Click to view details</p>
+    </div>
+
+    <!-- Card 2 -->
+    <div class="card w-full max-w-md flex flex-col justify-between" 
+         data-title="Field Robot Event 2024" 
+         data-description="Weed detection with YOLOv5 & DeepSORT tracking." 
+         data-media="images/img1.jpg" 
+         data-tech="Python, YOLOv5">
+      <h3 class="text-2xl neon mb-4">Field Robot Event 2024</h3>
+      <p class="text-gray-300">Click to view details</p>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="card w-full max-w-md flex flex-col justify-between" 
+         data-title="Project 3" 
+         data-description="Description of Project 3" 
+         data-media="images/img1.jpg" 
+         data-tech="Tech 1, Tech 2">
+      <h3 class="text-2xl neon mb-4">Project 3</h3>
+      <p class="text-gray-300">Click to view details</p>
+    </div>
+
+    <!-- Card 4 -->
+    <div class="card w-full max-w-md flex flex-col justify-between" 
+         data-title="Project 4" 
+         data-description="Description of Project 4" 
+         data-media="images/img1.jpg" 
+         data-tech="Tech 1, Tech 2">
+      <h3 class="text-2xl neon mb-4">Project 4</h3>
+      <p class="text-gray-300">Click to view details</p>
+    </div>
+
+    <!-- Card 5 -->
+    <div class="card w-full max-w-md flex flex-col justify-between" 
+         data-title="Project 5" 
+         data-description="Description of Project 5" 
+         data-media="images/img1.jpg" 
+         data-tech="Tech 1, Tech 2">
+      <h3 class="text-2xl neon mb-4">Project 5</h3>
+      <p class="text-gray-300">Click to view details</p>
+    </div>
+
+  </div>
+</section>
+
+
+
+<!-- Modal -->
+<div id="project-modal" class="modal">
+  <div class="modal-content">
+    <span class="close-btn">&times;</span>
+    <h3 id="modal-title" class="text-3xl neon mb-6"></h3>
+
+    <!-- Tech stack tags -->
+    <div id="modal-tech" class="flex flex-wrap justify-center gap-4 mb-6"></div>
+
+    <div class="swiper">
+      <div class="swiper-wrapper" id="modal-media-container"></div>
+      <div class="swiper-button-next"></div>
+      <div class="swiper-button-prev"></div>
+      <div class="swiper-pagination"></div>
+    </div>
+    <p id="modal-description" class="text-lg text-gray-300 mt-6"></p>
+  </div>
+</div>
+
+<!-- Skills -->
+<section id="skills">
+        <h2 class="text-6xl md:text-7xl neon mb-12">Skills</h2>
+        <div class="flex flex-wrap justify-center gap-8">
+            <!-- Python -->
+            <div class="flex flex-col items-center hover:scale-110 transition-transform">
+                <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" alt="Python" class="h-16 w-16">
+                <span class="text-gray-300 mt-2">Python</span>
+            </div>
+            <!-- C++ -->
+            <div class="flex flex-col items-center hover:scale-110 transition-transform">
+                <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/cplusplus/cplusplus-original.svg" alt="C++" class="h-16 w-16">
+                <span class="text-gray-300 mt-2">C++</span>
+            </div>
+            <!-- ROS -->
+            <div class="flex flex-col items-center hover:scale-110 transition-transform">
+                <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/ros/ros-original.svg" alt="ROS" class="h-16 w-16">
+                <span class="text-gray-300 mt-2">ROS</span>
+            </div>
+            <!-- PyTorch -->
+            <div class="flex flex-col items-center hover:scale-110 transition-transform">
+                <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/pytorch/pytorch-original.svg" alt="PyTorch" class="h-16 w-16">
+                <span class="text-gray-300 mt-2">PyTorch</span>
+            </div>
+            <!-- OpenCV -->
+            <div class="flex flex-col items-center hover:scale-110 transition-transform">
+                <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/opencv/opencv-original.svg" alt="OpenCV" class="h-16 w-16">
+                <span class="text-gray-300 mt-2">OpenCV</span>
+            </div>
+            <!-- MATLAB -->
+            <div class="flex flex-col items-center hover:scale-110 transition-transform">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/2/21/Matlab_Logo.png" alt="MATLAB" class="h-16 w-16">
+                <span class="text-gray-300 mt-2">MATLAB</span>
+            </div>
+            <!-- TensorFlow -->
+            <div class="flex flex-col items-center hover:scale-110 transition-transform">
+                <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tensorflow/tensorflow-original.svg" alt="TensorFlow" class="h-16 w-16">
+                <span class="text-gray-300 mt-2">TensorFlow</span>
+            </div>
+            <!-- Git -->
+            <div class="flex flex-col items-center hover:scale-110 transition-transform">
+                <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg" alt="Git" class="h-16 w-16">
+                <span class="text-gray-300 mt-2">Git</span>
+            </div>
+            <!-- Linux -->
+            <div class="flex flex-col items-center hover:scale-110 transition-transform">
+                <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linux/linux-original.svg" alt="Linux" class="h-16 w-16">
+                <span class="text-gray-300 mt-2">Linux</span>
+            </div>
+            <!-- Docker -->
+            <div class="flex flex-col items-center hover:scale-110 transition-transform">
+                <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg" alt="Docker" class="h-16 w-16">
+                <span class="text-gray-300 mt-2">Docker</span>
+            </div>
+            <!-- Arduino -->
+            <div class="flex flex-col items-center hover:scale-110 transition-transform">
+                <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/arduino/arduino-original.svg" alt="Arduino" class="h-16 w-16">
+                <span class="text-gray-300 mt-2">Arduino</span>
+            </div>
+        </div>
+    </section>
+
+<!-- Contact -->
+<section id="contact">
+  <h2 class="text-6xl md:text-7xl neon mb-10">Contact</h2>
+  <p class="text-xl text-gray-300 mb-6">Email: <a href="mailto:jovan@example.com" class="text-cyan-400 hover:underline">jovan@example.com</a></p>
+  <div class="flex flex-wrap gap-6 justify-center">
+    <a href="https://linkedin.com/in/jovan" target="_blank" class="px-8 py-4 text-lg border border-cyan-500 rounded-full hover:bg-cyan-800 transition">LinkedIn</a>
+    <a href="https://github.com/jovan" target="_blank" class="px-8 py-4 text-lg border border-cyan-500 rounded-full hover:bg-cyan-800 transition">GitHub</a>
+    <a href="files/jovan_cv.pdf" target="_blank" class="px-8 py-4 text-lg border border-cyan-500 rounded-full hover:bg-cyan-800 transition">Download CV</a>
+  </div>
+</section>
+
+<!-- Interactive Robot -->
+<div id="robot" class="fixed bottom-10 right-10 w-24 h-24 pointer-events-none z-40">
+  <img src="images/graident-ai-robot-vectorart.png" alt="Robot" class="w-full h-full">
+</div>
+
+<script>
+  // Particle Background
+    const canvas = document.getElementById('bg');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let particles = [];
+    for (let i = 0; i < 100; i++) {
+        particles.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            dx: (Math.random() - 0.5) * 1.5,
+            dy: (Math.random() - 0.5) * 1.5,
+            size: Math.random() * 2 + 1
+        });
+    }
+
+    // Mouse tracking
+    const mouse = { x: null, y: null, radius: 100 };
+
+    window.addEventListener('mousemove', e => {
+        mouse.x = e.x;
+        mouse.y = e.y;
+    });
+
+    window.addEventListener('mouseout', () => {
+        mouse.x = null;
+        mouse.y = null;
+    });
+
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#0ff';
+
+        particles.forEach(p => {
+            // Move particles
+            p.x += p.dx;
+            p.y += p.dy;
+
+            // Bounce off edges
+            if (p.x < 0 || p.x > canvas.width) p.dx *= -1;
+            if (p.y < 0 || p.y > canvas.height) p.dy *= -1;
+
+            // Mouse repulsion
+            if (mouse.x !== null && mouse.y !== null) {
+                const dx = p.x - mouse.x;
+                const dy = p.y - mouse.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+
+                if (dist < mouse.radius) {
+                    const angle = Math.atan2(dy, dx);
+                    const force = (mouse.radius - dist) / mouse.radius; // closer = stronger
+                    p.dx += Math.cos(angle) * force * 0.5;
+                    p.dy += Math.sin(angle) * force * 0.5;
+                }
+            }
+
+            // Draw particle
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+        });
+
+        requestAnimationFrame(animate);
+    }
+
+    animate();
+
+    // Handle resize
+    window.addEventListener('resize', () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    });
+
+
+  // Intro Animation
+  gsap.timeline()
+    .to("h1", {opacity:1, y:-20, duration:1, ease:"power3.out"})
+    .to("h2", {opacity:1, y:-20, duration:1, ease:"power3.out"}, "-=0.5")
+    .to("section p", {opacity:1, y:-10, duration:1, ease:"power3.out"}, "-=0.5");
+
+  // Scroll-triggered animations for sections
+  gsap.registerPlugin(ScrollTrigger);
+
+    gsap.utils.toArray('section').forEach(section => {
+        gsap.from(section, {
+        opacity: 0,
+        y: 50,
+        duration: 1,
+        ease: "power3.out",
+        scrollTrigger: {
+            trigger: section,
+            start: "top 80%",
+            toggleActions: "play none none reverse"
+        }
+        });
+    });
+
+  // Modal logic
+  const cards = document.querySelectorAll('.card[data-media]'); // only modal-enabled cards
+  const modal=document.getElementById('project-modal');
+  const modalTitle=document.getElementById('modal-title');
+  const modalMediaContainer=document.getElementById('modal-media-container');
+  const modalDescription=document.getElementById('modal-description');
+  const closeBtn=document.querySelector('.close-btn');
+
+  cards.forEach(card=>{
+    card.addEventListener('click',()=>{
+      modal.classList.add('active');
+      modalTitle.textContent=card.dataset.title;
+      modalDescription.textContent=card.dataset.description;
+      modalMediaContainer.innerHTML = '';
+      const mediaList = card.dataset.media.split(',');
+      mediaList.forEach(src => {
+        src = src.trim();
+        const slide = document.createElement('div');
+        slide.className = 'swiper-slide flex justify-center items-center';
+        if (src.endsWith('.mp4')) {
+          const video = document.createElement('video');
+            video.src = src;
+            video.controls = false;
+            video.autoplay = true;   // start playing automatically
+            video.muted = true;      // required by most browsers for autoplay to work
+            video.loop = true;       // optional: repeat video
+            video.playsInline = true; // helps on mobile autoplay
+            video.className = 'max-h-[60vh] rounded-xl border border-cyan-500';
+
+          slide.appendChild(video);
+        } else {
+          const img = document.createElement('img');
+          img.src = src;
+          img.className = 'max-h-[60vh] rounded-xl border border-cyan-500 object-contain';
+          slide.appendChild(img);
+        }
+        modalMediaContainer.appendChild(slide);
+      });
+
+      const modalTech = document.getElementById('modal-tech');
+
+        // Clear previous tech tags
+        modalTech.innerHTML = '';
+
+        // Get tech list from data attribute
+        const techList = card.dataset.tech ? card.dataset.tech.split(',') : [];
+
+        // Add each tech as a small tag
+        techList.forEach(tech => {
+            const tag = document.createElement('span');
+            tag.textContent = tech.trim();
+            tag.className = 'px-3 py-1 border border-cyan-500 rounded-full text-sm text-cyan-400 hover:bg-cyan-800 transition';
+            modalTech.appendChild(tag);
+        });
+
+
+      new Swiper('.swiper', {
+        loop: true,
+        spaceBetween: 20,
+        navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' },
+        pagination: { el: '.swiper-pagination', clickable: true },
+        effect: "coverflow", coverflowEffect: { rotate: 30, slideShadows: false },
+      });
+    });
+  });
+
+const menuBtn = document.getElementById('menu-btn');
+  const hamburgerMenu = document.getElementById('hamburger-menu');
+  const menuOverlay = document.getElementById('menu-overlay');
+
+  menuBtn.addEventListener('click', () => {
+    const isOpen = hamburgerMenu.classList.toggle('show');
+
+    // Animate overlay
+    if (isOpen) {
+      menuOverlay.classList.remove('opacity-0', 'pointer-events-none');
+      menuOverlay.classList.add('opacity-100', 'pointer-events-auto');
+    } else {
+      menuOverlay.classList.add('opacity-0', 'pointer-events-none');
+      menuOverlay.classList.remove('opacity-100', 'pointer-events-auto');
+    }
+
+    // Hamburger → X
+    const lines = menuBtn.querySelectorAll('span');
+    if (isOpen) {
+      lines[0].style.transform = 'rotate(45deg) translate(0, 14px)';
+      lines[1].style.opacity = '0';
+      lines[2].style.transform = 'rotate(-45deg) translate(0, -14px)';
+    } else {
+      lines[0].style.transform = 'rotate(0deg) translate(0,0)';
+      lines[1].style.opacity = '1';
+      lines[2].style.transform = 'rotate(0deg) translate(0,0)';
+    }
+  });
+
+  // Close menu when clicking overlay or menu link
+  function closeMenu() {
+    // Hide menu
+    hamburgerMenu.classList.remove('show');
+
+    // Hide overlay
+    menuOverlay.classList.add('opacity-0', 'pointer-events-none');
+    menuOverlay.classList.remove('opacity-100', 'pointer-events-auto');
+
+    // Reset hamburger lines
+    const lines = menuBtn.querySelectorAll('span');
+    lines[0].style.transform = 'rotate(0deg) translate(0,0)';
+    lines[1].style.opacity = '1';
+    lines[2].style.transform = 'rotate(0deg) translate(0,0)';
+    }
+
+    // Close menu when clicking overlay or menu link
+    menuOverlay.addEventListener('click', closeMenu);
+
+    hamburgerMenu.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', closeMenu);
+    });
+
+    const robot = document.getElementById('robot');
+
+    document.addEventListener('mousemove', (e) => {
+    // Get cursor position relative to viewport
+    const x = e.clientX;
+    const y = e.clientY;
+    
+    // Move robot slightly towards cursor (smooth effect)
+    const offsetX = (x - window.innerWidth / 2) * 0.05;
+    const offsetY = (y - window.innerHeight / 2) * 0.05;
+
+    robot.style.transform = `translate(${offsetX}px, ${offsetY}px) rotate(${offsetX*0.5}deg)`;
+    });
+
+
+
+
+  closeBtn.addEventListener('click',()=>{modal.classList.remove('active');});
+  modal.addEventListener('click',(e)=>{if(e.target===modal)modal.classList.remove('active');});
+</script>
+
+
+</body>
+</html>

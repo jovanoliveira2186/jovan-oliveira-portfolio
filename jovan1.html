@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jovan Oliveira | Robotics & AI Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500&family=Roboto&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Roboto', sans-serif; background-color: #0a0a0a; color: #f0f0f0; }
+        h1, h2, h3 { font-family: 'Orbitron', sans-serif; }
+        .neon { color: #0ff; text-shadow: 0 0 5px #0ff, 0 0 10px #0ff, 0 0 20px #0ff; }
+        .hover-glow:hover { text-shadow: 0 0 10px #0ff, 0 0 20px #0ff, 0 0 30px #0ff; }
+        .card { background-color: #111; border: 1px solid #0ff; border-radius: 1rem; padding: 1.5rem; transition: transform 0.3s, box-shadow 0.3s; }
+        .card:hover { transform: translateY(-10px) scale(1.03); box-shadow: 0 0 25px #0ff; }
+        section { padding: 5rem 2rem; }
+        canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+    </style>
+</head>
+<body class="scroll-smooth">
+
+<canvas id="bg"></canvas>
+
+<!-- Hero Section -->
+<section class="h-screen flex flex-col justify-center items-center">
+    <h1 class="text-5xl neon mb-4">JOVAN OLIVEIRA</h1>
+    <h2 class="text-2xl text-cyan-400 mb-6">Mechatronics & Robotics Engineer | AI & Computer Vision</h2>
+    <p class="max-w-xl text-center text-gray-300">Building intelligent robots and autonomous systems with computer vision and AI.</p>
+</section>
+
+<!-- About Section -->
+<section id="about">
+    <h2 class="text-4xl neon mb-6">About Me</h2>
+    <p class="max-w-2xl text-gray-300 mb-4">Mechatronics & Robotics Master’s student specializing in robotics, computer vision, and AI. Experienced in ROS-based systems, deep learning models, and real-time robot control. Strong background in autonomous systems, cobots, and intelligent perception, with hands-on industry and research experience. Passionate about building AI-driven robotic solutions.</p>
+    <div class="flex flex-wrap gap-4">
+        <span class="px-4 py-2 bg-cyan-800 rounded-full hover-glow">Python</span>
+        <span class="px-4 py-2 bg-cyan-800 rounded-full hover-glow">C++</span>
+        <span class="px-4 py-2 bg-cyan-800 rounded-full hover-glow">ROS</span>
+        <span class="px-4 py-2 bg-cyan-800 rounded-full hover-glow">PyTorch</span>
+        <span class="px-4 py-2 bg-cyan-800 rounded-full hover-glow">OpenCV</span>
+    </div>
+</section>
+
+<!-- Projects Section -->
+<section id="projects">
+    <h2 class="text-4xl neon mb-6">Projects</h2>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="card">
+            <h3 class="text-xl neon mb-2">Autonomous Robocar</h3>
+            <p class="text-gray-300">Lane detection, traffic signal recognition using ROS2 and YOLOv8. Remote telemetry and OTA updates enabled.</p>
+        </div>
+        <div class="card">
+            <h3 class="text-xl neon mb-2">Field Robot Event 2024</h3>
+            <p class="text-gray-300">Lead perception team, real-time weed detection with YOLOv5 and Intel RealSense. Integrated DeepSORT for tracking.</p>
+        </div>
+        <div class="card">
+            <h3 class="text-xl neon mb-2">Porsche Engineering Internship</h3>
+            <p class="text-gray-300">UR5e Cobot automation, path planning using MoveIt, YOLOv8 for object recognition, and CI/CD pipeline for deployment.</p>
+        </div>
+        <div class="card">
+            <h3 class="text-xl neon mb-2">Pilz PRBT-6 Robot</h3>
+            <p class="text-gray-300">Vision-based pick-and-place solution with ROS, Arduino-controlled gripper, and CAN communication.</p>
+        </div>
+    </div>
+</section>
+
+<!-- Skills Section -->
+<section id="skills">
+    <h2 class="text-4xl neon mb-6">Skills</h2>
+    <div class="space-y-4 max-w-xl">
+        <div>
+            <p class="text-gray-300 mb-1">Python</p>
+            <div class="w-full bg-gray-800 rounded-full h-4">
+                <div class="bg-cyan-400 h-4 rounded-full" style="width: 90%"></div>
+            </div>
+        </div>
+        <div>
+            <p class="text-gray-300 mb-1">ROS & MoveIt</p>
+            <div class="w-full bg-gray-800 rounded-full h-4">
+                <div class="bg-cyan-400 h-4 rounded-full" style="width: 85%"></div>
+            </div>
+        </div>
+        <div>
+            <p class="text-gray-300 mb-1">PyTorch & YOLO</p>
+            <div class="w-full bg-gray-800 rounded-full h-4">
+                <div class="bg-cyan-400 h-4 rounded-full" style="width: 80%"></div>
+            </div>
+        </div>
+        <div>
+            <p class="text-gray-300 mb-1">OpenCV</p>
+            <div class="w-full bg-gray-800 rounded-full h-4">
+                <div class="bg-cyan-400 h-4 rounded-full" style="width: 85%"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Contact Section -->
+<section id="contact">
+    <h2 class="text-4xl neon mb-6">Contact Me</h2>
+    <p class="text-gray-300 mb-4">Email: your.email@example.com</p>
+    <div class="flex gap-4">
+        <a href="#" class="px-4 py-2 bg-cyan-800 rounded-full hover-glow">LinkedIn</a>
+        <a href="#" class="px-4 py-2 bg-cyan-800 rounded-full hover-glow">GitHub</a>
+        <a href="#" class="px-4 py-2 bg-cyan-800 rounded-full hover-glow">Download CV</a>
+    </div>
+</section>
+
+<script>
+    // Particle background
+    const canvas = document.getElementById('bg');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let particles = [];
+    for (let i = 0; i < 100; i++) {
+        particles.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            dx: (Math.random() - 0.5) * 1.5,
+            dy: (Math.random() - 0.5) * 1.5,
+            size: Math.random() * 2 + 1
+        });
+    }
+
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#0ff';
+        particles.forEach(p => {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+            p.x += p.dx;
+            p.y += p.dy;
+            if (p.x < 0 || p.x > canvas.width) p.dx *= -1;
+            if (p.y < 0 || p.y > canvas.height) p.dy *= -1;
+        });
+        requestAnimationFrame(animate);
+    }
+    animate();
+
+    // GSAP scroll animations
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.utils.toArray('section').forEach((sec) => {
+        gsap.from(sec, {
+            opacity: 0,
+            y: 50,
+            duration: 1,
+            scrollTrigger: {
+                trigger: sec,
+                start: 'top 80%',
+                toggleActions: 'play none none reverse'
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
